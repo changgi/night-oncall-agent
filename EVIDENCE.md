@@ -16,8 +16,8 @@
 | 문서-수치 대조 | **55 / 55** 통과 · 어긋남 0 | `python3 scripts/verify_doc_sync.py --gate` |
 | AI 티 정적 스캔 (`slop_scan.py`) | 파일 11 · **fail 0 · warn 0 · info 0** | `python3 …/ui-craft-harness/scripts/slop_scan.py check --path .` |
 | UI Craft 감사 (`audit_ui_craft.py`, 라이브) | **100.0 A+** · core 6/6 · extended 9/9 · release gate ok (failed 0 · warned 0) | `python3 …/audit_ui_craft.py --url https://changgi.github.io/night-oncall-agent/` · `docs/ui-craft-live.json` |
-| GitHub Actions CI | **success** — run `51758109626` (잡 10초 · 대기 포함 29초) | https://github.com/changgi/night-oncall-agent/actions/runs/51758109626 |
-| GitHub Pages | **success** — pages build `51758107493` · 라이브 `/` **200**, 12,965 B · `/app/app.js` 200 · `/reports/benchmark.js` 200 | https://changgi.github.io/night-oncall-agent/ |
+| GitHub Actions CI | **success** — run `51758109626` (잡 10초 · 대기 포함 29초) · 최신 `51758465938` (잡 9초) | https://github.com/changgi/night-oncall-agent/actions/runs/51758465938 |
+| GitHub Pages | **success** — pages build `51758107493` · `51758463949` · 라이브 `/` **200**, 12,965 B · `/app/app.js` 200 · `/reports/benchmark.js` 200 · og-cover 200 | https://changgi.github.io/night-oncall-agent/ |
 
 ## 2. 벤치마크 실측 (7회 반복 평균 · 시스템당 224회 실행)
 
@@ -62,9 +62,9 @@ E2E 가 실제 Chromium 으로 같은 흐름을 몰았다: N24 남은 메모리 
 ## 5. 저장소 · 커밋 · 배포
 
 - 저장소: https://github.com/changgi/night-oncall-agent (public, MIT)
-- 커밋: `6113378` v1.0.0 (48파일) → `d4ef613` CI 워크플로 보존본만 남김(웹 편집기 추가 전) → `3a4f0e9` Create ci.yml (GitHub 웹 편집기로 추가된 워크플로)
-- CI: `.github/workflows/ci.yml` — 구문 검사 → `npm test`(58) → `node scripts/benchmark.mjs --gate --no-write` → `python3 scripts/verify_doc_sync.py --gate` → 서버 `/api/health`·`/`·`/app/app.js` 200·`/api/scenarios`. run `51758109626` **success** (잡 10초 · 대기 포함 29초).
-- Pages: `main` / `/ (root)` (Deploy from a branch) — pages build `51758107493` **success** 후 라이브 200(12,965 B). 라이브 E2E 35/35 통과(같은 Chromium, GitHub Pages 대상).
+- 커밋: `6113378` v1.0.0 (48파일) → `d4ef613` CI 워크플로 보존본만 남김(웹 편집기 추가 전) → `3a4f0e9` Create ci.yml (GitHub 웹 편집기로 추가된 워크플로) → `cff7000` 실측 증빙 통합
+- CI: `.github/workflows/ci.yml` — 구문 검사 → `npm test`(58) → `node scripts/benchmark.mjs --gate --no-write` → `python3 scripts/verify_doc_sync.py --gate` → 서버 `/api/health`·`/`·`/app/app.js` 200·`/api/scenarios`. run `51758109626` **success**(잡 10초) · 최신 `51758465938` **success**(잡 9초).
+- Pages: `main` / `/ (root)` (Deploy from a branch) — pages build `51758107493` · `51758463949` **success** 후 라이브 200(12,965 B). 라이브 E2E 35/35 통과(같은 Chromium, GitHub Pages 대상).
 - `agentic-repo-standard` 구성: `docs/PRODUCT.md` · `DESIGN.md` · `docs/SECURITY.md` · `.claude/skills/verify/SKILL.md` + `verify.recipe.json` · `docs/WEEKLY_MAINTENANCE.md` · `AGENTS.md` 절. lint 10/10 게이트 100.0, run 7/7 체크 PASS(기동 231ms, `ci_p90_minutes` 는 못 잼 N/A).
 
 ## 6. Google Drive 백업
