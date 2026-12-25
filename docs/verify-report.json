@@ -1,0 +1,116 @@
+{
+  "schema": "verify-report.v1",
+  "project": "/workspace/repos/night-oncall-agent",
+  "name": "night-oncall-agent",
+  "stack": "other",
+  "started_at": "2026-12-25T17:45:57",
+  "build": [
+    {
+      "command": "node --check engine/triage.js && node --check engine/policy.js && node --check engine/baseline.js && node --check app/app.js && node --check server/server.mjs",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.131,
+      "timed_out": false,
+      "ok": true
+    }
+  ],
+  "launch": {
+    "command": "HOST=127.0.0.1 PORT=8787 node server/server.mjs",
+    "health_url": "http://127.0.0.1:8787/api/health",
+    "ready": true,
+    "ready_ms": 231,
+    "last_error": null
+  },
+  "checks": [
+    {
+      "command": "curl -s http://127.0.0.1:8787/api/health",
+      "exit_code": 0,
+      "stdout": "{\"ok\":true,\"service\":\"night-oncall-agent\",\"version\":\"1.0.0\",\"scenarios\":32,\"activeRules\":2}",
+      "stderr": "",
+      "seconds": 0.033,
+      "timed_out": false,
+      "name": "health-ok",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8787/",
+      "exit_code": 0,
+      "stdout": "200",
+      "stderr": "",
+      "seconds": 0.01,
+      "timed_out": false,
+      "name": "index-200",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8787/app/app.js",
+      "exit_code": 0,
+      "stdout": "200",
+      "stderr": "",
+      "seconds": 0.01,
+      "timed_out": false,
+      "name": "app-js-200",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s http://127.0.0.1:8787/api/scenarios | head -c 40",
+      "exit_code": 0,
+      "stdout": "{\"count\":32,\"scenarios\":[{\"id\":\"N01\",\"ti",
+      "stderr": "",
+      "seconds": 0.01,
+      "timed_out": false,
+      "name": "scenarios-api",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "stdout": " Subtest: deriveSignals — 이력에 통과가 있으면 flake·자동 복구로 본다\nok 33 - deriveSignals — 이력에 통과가 있으면 flake·자동 복구로 본다\n  ---\n  duration_ms: 1.349771\n  ...\n# Subtest: deriveSignals — status recovered/resolved 는 자동 복구\nok 34 - deriveSignals — status recovered/resolved 는 자동 복구\n  ---\n  duration_ms: 1.30882\n  ...\n# Subtest: deriveSignals — blockedByWaf·externalScan·bot_scan 은 봇 스캔\nok 35 - deriveSignals — blockedByWaf·externalScan·bot_scan 은 봇 스캔\n  ---\n  duration_ms: 0.201561\n  ...\n# Subtest: deriveSignals — 사용자 영향(5xx·영향 사용자·service_down)과 노출 위험\nok 36 - deriveSignals — 사용자 영향(5xx·영향 사용자·service_down)과 노출 위험\n  ---\n  duration_ms: 0.182\n  ...\n# Subtest: classifyEvent — Q1 중복은 다른 어떤 신호보다 먼저 조용히\nok 37 - classifyEvent — Q1 중복은 다른 어떤 신호보다 먼저 조용히\n  ---\n  duration_ms: 0.27514\n  ...\n# Subtest: classifyEvent — Q2 일시 flake·자동 복구\nok 38 - classifyEvent — Q2 일시 flake·자동 복구\n  ---\n  duration_ms: 0.12469\n  ...\n# Subtest: classifyEvent — Q3 외부 봇 스캔·WAF 차단\nok 39 - classifyEvent — Q3 외부 봇 스캔·WAF 차단\n  ---\n  duration_ms: 0.19655\n  ...\n# Subtest: classifyEvent — Q4 메인 배포와 무관한 브랜치 실패\nok 40 - classifyEvent — Q4 메인 배포와 무관한 브랜치 실패\n  ---\n  duration_ms: 0.10682\n  ...\n# Subtest: classifyEvent — Q5 권고·비차단 알림(의존성·중간 취약점·린트·인증서 7일 초과·비운영 백업)\nok 41 - classifyEvent — Q5 권고·비차단 알림(의존성·중간 취약점·린트·인증서 7일 초과·비운영 백업)\n  ---\n  duration_ms: 0.329571\n  ...\n# Subtest: classifyEvent — Q6 낮은 위험·정보성\nok 42 - classifyEvent — Q6 낮은 위험·정보성\n  ---\n  duration_ms: 0.31417\n  ...\n# Subtest: classifyEvent — W1 메인 빌드 차단(빌드·시험·배포 실패, main·자동 복구 아님)\nok 43 - classifyEvent — W1 메인 빌드 차단(빌드·시험·배포 실패, main·자동 복구 아님)\n  ---\n  duration_ms: 0.22904\n  ...\n# Subtest: classifyEvent — W2 운영 서비스 장애(운영 + 사용자 영향 + 자동 복구 아님)\nok 44 - classifyEvent — W2 운영 서비스 장애(운영 + 사용자 영향 + 자동 복구 아님)\n  ---\n  duration_ms: 0.19134\n  ...\n# Subtest: classifyEvent — W3 운영 보안 유출(비밀·데이터·비인가·실제 악용 치명 취약점)\nok 45 - classifyEvent — W3 운영 보안 유출(비밀·데이터·비인가·실제 악용 치명 취약점)\n  ---\n  duration_ms: 0.12396\n  ...\n# Subtest: classifyEvent — 판단 갈림: 스테이징 장애와 운영 자원 경고\nok 46 - classifyEvent — 판단 갈림: 스테이징 장애와 운영 자원 경고\n  ---\n  duration_ms: 0.13176\n  ...\n# Subtest: impactOf — 메인 배포 차단·운영 사용자 영향·노출은 high, 자동 복구·차단 스캔은 낮춘다\nok 47 - impactOf — 메인 배포 차단·운영 사용자 영향·노출은 high, 자동 복구·차단 스캔은 낮춘다\n  ---\n  duration_ms: 0.128491\n  ...\n# Subtest: analyzeNight — trace 는 9단계 도구 호출과 데이터를 남긴다\nok 48 - analyzeNight — trace 는 9단계 도구 호출과 데이터를 남긴다\n  ---\n  duration_ms: 2.386691\n  ...\n# Subtest: 상태 머신 — 알림은 wake_pending, 조용히는 digest 로 끝나고 전이는 표에만 있다\nok 49 - 상태 머신 — 알림은 wake_pending, 조용히는 digest 로 끝나고 전이는 표에만 있다\n  ---\n  duration_ms: 0.496751\n  ...\n# Subtest: analyzeNight — N25: 1건 깨움 + 3건 아침 요약, 요약 숫자가 맞는다\nok 50 - analyzeNight — N25: 1건 깨움 + 3건 아침 요약, 요약 숫자가 맞는다\n  ---\n  duration_ms: 0.48517\n  ...\n# Subtest: analyzeNight — N28: 한 밤에 두 사건(메인 빌드 차단 + 운영 지연)을 모두 깨운다\nok 51 - analyzeNight — N28: 한 밤에 두 사건(메인 빌드 차단 + 운영 지연)을 모두 깨운다\n  ---\n  duration_ms: 0.481\n  ...\n# Subtest: analyzeNight — 조용히 넘길 밤(N16–N21)은 알림이 0건\nok 52 - analyzeNight — 조용히 넘길 밤(N16–N21)은 알림이 0건\n  ---\n  duration_ms: 1.485091\n  ...\n# Subtest: analyzeNight — 판단 갈림 밤(N22–N24)은 gray 알림만 5건 낸다\nok 53 - analyzeNight — 판단 갈림 밤(N22–N24)은 gray 알림만 5건 낸다\n  ---\n  duration_ms: 0.345651\n  ...\n# Subtest: analyzeNight — 기본 규칙만으로 32개 밤의 정답 사건을 모두 잡는다 (재현율 1, 미탐 0)\nok 54 - analyzeNight — 기본 규칙만으로 32개 밤의 정답 사건을 모두 잡는다 (재현율 1, 미탐 0)\n  ---\n  duration_ms: 1.841701\n  ...\n# Subtest: analyzeNight — 신호가 하나도 없는 빈 밤은 조용히 비어 있다\nok 55 - analyzeNight — 신호가 하나도 없는 빈 밤은 조용히 비어 있다\n  ---\n  duration_ms: 0.13477\n  ...\n# Subtest: ruleMatches — exact 규칙은 그 밤·그 사건 한 건에만, 분류 규칙은 같은 분류 전체에\nok 56 - ruleMatches — exact 규칙은 그 밤·그 사건 한 건에만, 분류 규칙은 같은 분류 전체에\n  ---\n  duration_ms: 0.38047\n  ...\n# Subtest: RUNBOOK 표 — 억제 6종(Q1–Q6) · 깨움 3종(W1–W3) · 판단 갈림 1종(G1)\nok 57 - RUNBOOK 표 — 억제 6종(Q1–Q6) · 깨움 3종(W1–W3) · 판단 갈림 1종(G1)\n  ---\n  duration_ms: 0.191831\n  ...\n# Subtest: 결정성 — 같은 입력·같은 규칙이면 몇 번을 돌려도 같은 결과\nok 58 - 결정성 — 같은 입력·같은 규칙이면 몇 번을 돌려도 같은 결과\n  ---\n  duration_ms: 0.42819\n  ...\n1..58\n# tests 58\n# suites 0\n# pass 58\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 304.582738\n",
+      "stderr": "",
+      "seconds": 0.685,
+      "timed_out": false,
+      "name": "unit-tests",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "node scripts/benchmark.mjs --gate --no-write",
+      "exit_code": 0,
+      "stdout": "\nbenchmark repeat 7 (--no-write: reports/ 그대로)\nPASS  agentLearned recall == 1\nPASS  agentLearned precision >= 0.95\nPASS  agentLearned F1 > baseline F1 + 0.25\nPASS  agentLearned F1 > agentBase F1 (학습 효과)\nPASS  baseline has misses (baseline < agent)\nPASS  learning: 2 accepted, 1 blocked\n",
+      "stderr": "",
+      "seconds": 0.066,
+      "timed_out": false,
+      "name": "benchmark-gate",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "python3 scripts/verify_doc_sync.py --gate",
+      "exit_code": 0,
+      "stdout": "문서-수치 대조: 55/55 통과 · 어긋남 0\n",
+      "stderr": "",
+      "seconds": 0.034,
+      "timed_out": false,
+      "name": "doc-sync",
+      "ok": true,
+      "why": "ok"
+    }
+  ],
+  "budgets": {
+    "ready_ms": {
+      "limit": 1500,
+      "measured": 231,
+      "ok": true
+    }
+  },
+  "unmeasured_budgets": [
+    "ci_p90_minutes"
+  ],
+  "verdict": "PASS",
+  "seconds": 1.21
+}

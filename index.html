@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>야간 당직관 — Night Oncall</title>
+<meta name="description" content="야간 CI 실패·보안 경고·서버 장애 중 진짜 깨워야 할 사건만 알림하고, 자고 일어나서 봐도 되는 일은 아침 요약으로 묶는 야간 당직 에이전트." />
+<meta name="theme-color" content="#0b0e14" />
+<link rel="canonical" href="https://changgi.github.io/night-oncall-agent/" />
+<meta property="og:title" content="야간 당직관 — Night Oncall" />
+<meta property="og:description" content="야간에 깨워야 할 CI·보안·서버 사건만 깨웁니다. 거절 이유는 규칙이 되고, 과거 32개 밤으로 회귀시험을 통과해야만 활성화됩니다." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://changgi.github.io/night-oncall-agent/" />
+<meta property="og:image" content="https://changgi.github.io/night-oncall-agent/docs/screenshots/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="야간 당직관 — Night Oncall" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="야간 당직관 — Night Oncall" />
+<meta name="twitter:description" content="야간 CI·보안·서버 이벤트 중 진짜 깨워야 할 사건만 알림. 나머지는 아침 요약으로. 거절은 규칙이 되고 회귀시험을 통과해야 살아남습니다." />
+<meta name="twitter:image" content="https://changgi.github.io/night-oncall-agent/docs/screenshots/og-cover.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e2a13a'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='19' fill='%2310141c'%3EN%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./app/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#triage" aria-label="야간 당직관 홈">
+      <span class="mark" aria-hidden="true">N</span>
+      <span class="name">야간 당직관</span>
+      <span class="sub">Night Oncall</span>
+    </a>
+    <nav class="nav" aria-label="화면 이동">
+      <a href="#triage" data-view-link="triage">선별</a>
+      <a href="#replay" data-view-link="replay">재생</a>
+      <a href="#rules" data-view-link="rules">규칙</a>
+      <a href="#benchmark" data-view-link="benchmark">벤치마크</a>
+      <a href="#how" data-view-link="how">작동 방식</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ── 선별 ── -->
+  <section class="view" id="view-triage" aria-labelledby="h-triage">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">타산지석 2호 · 야간 당직 에이전트</span>
+        <h1 id="h-triage">야간에는 깨워야 할 사건만 깨웁니다</h1>
+        <p class="lede">한 밤(22:00~07:00)에 들어온 CI 실패·보안 경고·서버 장애를 받아, 서비스 장애·보안 유출·메인 빌드 차단처럼 <b>지금 깨워야 할 사건</b>만 알림으로 올립니다. 일시 flake·외부 봇 스캔·비핵심 브랜치·자동 복구된 일은 이유와 함께 <b>아침 요약</b>으로 묶습니다.</p>
+      </div>
+      <div class="stat-strip" id="hero-stats" aria-label="벤치마크 요약"></div>
+    </div>
+
+    <div class="workbench">
+      <aside>
+        <div class="panel-head tight">
+          <h2 class="h-sm">밤 목록</h2>
+          <span class="note" id="scenario-count-note">32개</span>
+        </div>
+        <div class="scenario-list" id="scenario-list" role="group" aria-label="밤 목록"></div>
+      </aside>
+
+      <div>
+        <div class="panel" id="scenario-panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="sc-title" class="h-md">밤을 고르세요</h2>
+              <div class="note" id="sc-meta"></div>
+            </div>
+            <div class="actions" style="margin-top: 0">
+              <button class="btn accent" id="run-btn" type="button">당직 실행</button>
+              <button class="btn ghost" id="reset-state-btn" type="button" title="브라우저에 저장한 학습 규칙과 결정을 지우고 처음 상태로">학습 초기화</button>
+            </div>
+          </div>
+          <div id="sc-events"></div>
+        </div>
+
+        <div id="result-root" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 재생 ── -->
+  <section class="view" id="view-replay" aria-labelledby="h-replay" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">실행 기록 · Trace</span>
+        <h2 id="h-replay" class="h-lg">판단 과정을 한 단계씩 재생합니다</h2>
+        <p class="hint" id="replay-scenario-note"></p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="replay-play" type="button">재생</button>
+        <button class="btn" id="replay-prev" type="button">이전</button>
+        <button class="btn" id="replay-next" type="button">다음</button>
+      </div>
+    </div>
+    <div class="replay-wrap">
+      <div class="timeline">
+        <div class="replay-controls">
+          <input class="scrub" id="replay-scrub" type="range" min="0" max="8" value="0" aria-label="단계 위치" />
+          <span class="tl-ms" id="replay-pos">1 / 9</span>
+        </div>
+        <div id="timeline-list" role="list"></div>
+      </div>
+      <div class="replay-stage" id="replay-stage"></div>
+    </div>
+  </section>
+
+  <!-- ── 규칙 ── -->
+  <section class="view" id="view-rules" aria-labelledby="h-rules" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">거절 이유 → 규칙 → 회귀시험</span>
+        <h2 id="h-rules" class="h-lg">거절은 규칙이 되고, 회귀시험을 통과해야 살아남습니다</h2>
+        <p class="hint">알림을 거절하면 구조화된 규칙 후보가 만들어집니다. 과거 벤치마크 32개 밤 전체에 다시 돌려 <b>오탐은 줄고 미탐은 0건</b>일 때만 활성화합니다. 진짜 장애를 놓치는 거절은 차단됩니다.</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="rules-reset-btn" type="button">학습 초기화</button>
+      </div>
+    </div>
+    <div class="section-title">활성 규칙 <span class="count" id="active-count"></span></div>
+    <div id="active-rules"></div>
+    <div class="section-title">차단된 후보 <span class="count" id="blocked-count"></span></div>
+    <div id="blocked-rules"></div>
+    <div class="section-title">학습 기록 <span class="count">스크립트 에피소드 3건</span></div>
+    <div id="learning-log"></div>
+    <div class="section-title">사람의 결정 기록 <span class="count" id="decision-count"></span></div>
+    <div id="decision-log"></div>
+  </section>
+
+  <!-- ── 벤치마크 ── -->
+  <section class="view" id="view-benchmark" aria-labelledby="h-benchmark" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">단순 규칙 Baseline 대비 실측</span>
+        <h2 id="h-benchmark" class="h-lg">심각도·키워드 봇과 무엇이 다른가</h2>
+        <p class="hint" id="bench-note"></p>
+      </div>
+    </div>
+    <div id="bench-root"></div>
+  </section>
+
+  <!-- ── 작동 방식 ── -->
+  <section class="view" id="view-how" aria-labelledby="h-how" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">5대 필승 구조</span>
+        <h2 id="h-how" class="h-lg">한 가지 수고만 덜어 줍니다</h2>
+        <p class="hint">“야간에 울린다는데 봐도 안 되는 알림이 대부분이고, 정작 서비스 장애는 아침에 안다” — 이 한 가지 고통만 겨냥합니다.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step-card"><span class="n">01</span><h3>고통 1점</h3><p>야간 CI 실패·보안 경고·서버 장애 중 지금 깨워야 할 사건만 선별. 자동 복구·수정 코드·자동 대응은 하지 않습니다.</p></div>
+      <div class="step-card"><span class="n">02</span><h3>Quiet vs Alert + HITL</h3><p>일시 flake·봇 스캔·비핵심 브랜치·권고·낮은 위험은 조용히 아침 요약에. 운영 장애·유출·메인 차단은 사람에게 승인/거절을 묻습니다.</p></div>
+      <div class="step-card"><span class="n">03</span><h3>거절 → 규칙 → 회귀시험</h3><p>거절 사유를 규칙 후보로 만들고, 과거 32개 밤 전체로 미탐 0건·오탐 감소를 확인한 뒤에만 활성화합니다.</p></div>
+      <div class="step-card"><span class="n">04</span><h3>Baseline 실측 비교</h3><p>심각도 임계값·키워드 기준선과 같은 코퍼스에서 정밀도·재현율·F1·오알람률(불필요한 야간 기상률)·지연을 7회 반복 측정했습니다.</p></div>
+      <div class="step-card"><span class="n">05</span><h3>Trace + Replay</h3><p>이벤트 정규화부터 HITL 승인 요청까지 9단계 상태 머신 전이와 도구 호출을 타임라인으로 재생합니다.</p></div>
+    </div>
+    <div class="two-col" style="margin-top: 20px">
+      <div class="panel">
+        <h2 style="font-size: 20px; margin-bottom: 12px">판단 파이프라인 9단계 (상태 머신)</h2>
+        <ul class="kv">
+          <li><span class="k">1 normalize_events</span><span>이벤트 출처·시각·환경·브랜치 정규화 (ingested → normalized)</span></li>
+          <li><span class="k">2 classify_source</span><span>CI 실패·보안 경고·서버 장애 유형 분류</span></li>
+          <li><span class="k">3 extract_signals</span><span>운영 여부·사용자 영향·노출 위험·자동 복구·봇 스캔·중복 신호 추출</span></li>
+          <li><span class="k">4 assess_impact</span><span>메인 배포 차단·운영 사용자 영향·비밀 노출 → 깨울 수준 평가</span></li>
+          <li><span class="k">5 check_flake</span><span>이력·재시도·자동 복구·중복 확인</span></li>
+          <li><span class="k">6 match_runbook</span><span>런북 Q1–Q6(억제) · W1–W3(깨움) · G1(판단 갈림) 매칭</span></li>
+          <li><span class="k">7 classify_event</span><span>Quiet(아침 요약) vs Alert(깨움) vs 판단 갈림 분류</span></li>
+          <li><span class="k">8 apply_policy</span><span>학습 규칙으로 알림을 조용히 아침 요약으로 내리기</span></li>
+          <li><span class="k">9 escalate_hitl</span><span>남은 알림을 사람 승인 요청(HITL)으로 올리기</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2 style="font-size: 20px; margin-bottom: 12px">읽는 법 · 한계</h2>
+        <ul class="kv">
+          <li><span class="k">조용히 아침 요약</span><span>중복 알림, 일시 flake·자동 복구, 외부 봇 스캔·WAF 차단, 메인 배포와 무관한 브랜치, 의존성·중간 취약점·린트 경고·인증서(7일 초과), 낮은 위험·정보성</span></li>
+          <li><span class="k">지금 깨움</span><span>메인 브랜치 빌드·시험·배포 실패, 운영 서비스 다운·5xx·지연·헬스체크·DB 장애(사용자 영향), 운영 비밀·데이터 노출·비인가 접근·실제 악용된 치명 취약점</span></li>
+          <li><span class="k">판단 갈림</span><span>스테이징 장애, 운영 자원 경고(디스크·메모리·CPU), 확인되지 않은 보안 신호 — 런북 밖이라 지우지 않고 사람에게 묻습니다. 거절하면 규칙이 됩니다.</span></li>
+          <li><span class="k">의도적으로 안 하는 것</span><span>자동 대응(재시작·롤백·차단·알림 발송), 티켓 생성, 수정 코드. 선별 결과만 보고합니다.</span></li>
+          <li><span class="k">한계</span><span>규칙 기반이라 신호에 없는 장애(간헐적 데이터 오염 등)는 잡지 못합니다. 신호는 모니터링·CI가 보내는 구조화 필드 기준이며, 모든 판단은 결정적으로 재현되고 외부 LLM을 부르지 않습니다.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>야간 당직관 · Night Oncall — 2026 LangChain Personal Agent Hackathon 타산지석 2호. 브라우저 안에서 결정적으로 실행됩니다(서버·외부 호출 없음).</span>
+    <span><a href="https://github.com/changgi/night-oncall-agent">GitHub</a> · <a href="./BENCHMARK_REPORT.md">BENCHMARK_REPORT.md</a></span>
+  </div>
+</footer>
+
+<script type="module" src="./app/app.js"></script>
+</body>
+</html>
