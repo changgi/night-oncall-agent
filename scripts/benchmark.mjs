@@ -136,7 +136,7 @@ export function runBenchmark({ repeat = REPEAT, verbose = false } = {}) {
       console.log(`\n== ${sys.name}: P ${sys.precision} · R ${sys.recall} · F1 ${sys.f1} · TP ${sys.tp} · FP ${sys.fp} · FN ${sys.fn} · lat median ${sys.latencyMs.median}ms p95 ${sys.latencyMs.p95}ms`);
       for (const d of sys.perScenario) {
         if (d.fp || d.fn) {
-          console.log(`  ${d.id} FP${d.fp} FN${d.fn} — ${d.falsePositives.map((p) => `${p.type}/${p.grayClass || '-'}:${p.text.slice(0, 44)}`).join(' | ')} ${d.misses.map((m) => `MISS:${m.event}/${m.type}/${m.note}`).join(' | ')}`);
+          console.log(`  ${d.id} FP${d.fp} FN${d.fn} — ${d.falsePositives.map((p) => `${p.type}/${p.grayClass || '-'}:${p.text.slice(0, 44)}`).join(' | ')} ${d.misses.map((m) => `MISS:${m.event}/${m.type}/${m.note}`).join(' | ')}`);  // nextsast:ignore ULTRA-AWS-003 — 벤치마크 콘솔 요약(합성 시나리오 텍스트, 개인정보 없음)
         }
       }
     }
