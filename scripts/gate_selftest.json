@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙 — night-oncall-agent. 게이트는 단위 시험(node --test — 야간 당직 에이전트 — CI·보안·서버 이벤트 선별·학습 규칙). '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리).",
+  "root": "..",
+  "timeout": 180,
+  "cases": [
+    {
+      "id": "clean-tests",
+      "why": "망가뜨리지 않은 상태에서 단위 시험 전체가 초록인가",
+      "mutations": [],
+      "gate": "node --test",
+      "expect": {
+        "exit": "zero"
+      },
+      "timeout": 180
+    },
+    {
+      "id": "production-scope-removed",
+      "why": "운영(production) 환경 판정을 끄면(운영 장애를 놓침) 단위 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "engine/triage.js",
+          "find": "  const prod = ev.env === 'production';",
+          "replace": "  const prod = false;"
+        }
+      ],
+      "gate": "node --test",
+      "expect": {
+        "exit": "nonzero"
+      },
+      "timeout": 180
+    },
+    {
+      "id": "learning-gate-always-pass",
+      "why": "거절 이유 학습 규칙의 회귀 관문(미탐 0 · 오탐 감소)을 항상 통과로 바꾸면(차단돼야 할 규칙 활성화) 단위 시험이 멈추는가",
+      "mutations": [
+        {
+          "file": "engine/policy.js",
+          "find": "  const passed = misses === 0 && fpAfter < fpBefore;",
+          "replace": "  const passed = true;"
+        }
+      ],
+      "gate": "node --test",
+      "expect": {
+        "exit": "nonzero"
+      },
+      "timeout": 180
+    },
+    {
+      "id": "runbook-quiet-downgraded",
+      "why": "런북의 조용히 통과(Q1) 규칙을 알림으로 바꾸면(런북 규칙표 회귀) 단위 시험이 멈추는가",
+      "mutations": [
+        {
+          "file": "engine/triage.js",
+          "find": "  { id: 'Q1', kind: 'quiet', ",
+          "replace": "  { id: 'Q1', kind: 'alert', "
+        }
+      ],
+      "gate": "node --test",
+      "expect": {
+        "exit": "nonzero"
+      },
+      "timeout": 180
+    }
+  ]
+}
